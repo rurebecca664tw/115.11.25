@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap'); /* 載入俐落的介面字體。 */
+:root { /* 建立整體色彩與介面縮放變數。 */
+  color-scheme: light; /* 保持控制元件使用明亮外觀。 */
+  font-family: 'Manrope', 'Noto Sans TC', sans-serif; /* 設定中英文字體組合。 */
+  --ink: #173c43; /* 定義深水綠文字色。 */
+  --muted: #648187; /* 定義次要說明文字色。 */
+  --accent: #e8ad35; /* 定義欄杆與操作亮黃色。 */
+} /* 結束全域樣式變數。 */
+* { box-sizing: border-box; } /* 讓尺寸計算包含邊框與內距。 */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; } /* 讓場景鋪滿視窗並關閉頁面捲動。 */
+body { background: #c9eef1; color: var(--ink); } /* 設定水面底色與介面文字色。 */
+#scene { position: fixed; inset: 0; overflow: hidden; } /* 將 3D 畫布固定鋪滿視窗。 */
+#scene canvas { display: block; width: 100%; height: 100%; } /* 確保 Three.js 畫布沒有多餘空隙。 */
+#scene #world-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: auto; background: transparent; } /* 將 p5 標籤畫布固定疊在場景上並接受滑鼠輸入。 */
+#interface-root { position: fixed; inset: 0; z-index: 2; pointer-events: none; } /* 讓 p5 介面固定覆蓋場景且不隨鏡頭縮放。 */
+.panel { position: absolute; pointer-events: auto; border: 1px solid rgba(255,255,255,.74); background: rgba(248,255,253,.88); box-shadow: 0 12px 34px rgba(34,92,98,.12); backdrop-filter: blur(14px); } /* 設定低調透光的介面面板。 */
+.identity { top: 28px; left: 30px; width: 276px; padding: 19px 21px 17px; border-radius: 7px; } /* 放置場景名稱與位置資訊。 */
+.eyebrow { margin: 0 0 9px; color: #43828a; font: 500 10px 'DM Mono', monospace; letter-spacing: 1.1px; } /* 標示場景編號與公園名稱。 */
+.title { margin: 0; color: #173c43; font-size: 21px; font-weight: 800; line-height: 1.25; } /* 設定主要場景標題。 */
+.subtitle { margin: 8px 0 0; color: var(--muted); font-size: 12px; } /* 設定簡短地點描述。 */
+.appearance-edit-button { margin-top: 12px; padding: 6px 10px; border: 1px solid #d5e8e5; border-radius: 4px; background: #fff; color: #315a60; font: 600 10px 'Manrope', sans-serif; cursor: pointer; } /* 提供進入公園後重新編輯角色的入口。 */
+.appearance-scrim { position: fixed; inset: 0; z-index: 3; background: rgba(18,49,53,.34); backdrop-filter: blur(3px); pointer-events: auto; } /* 設定登入造型時的場景遮罩。 */
+.character-setup { position: fixed; top: 50%; left: 50%; z-index: 4; width: min(430px, calc(100vw - 32px)); padding: 23px 24px 21px; border-radius: 8px; transform: translate(-50%, -50%); pointer-events: auto; } /* 將登入造型面板固定置中。 */
+.appearance-title { margin: 0 0 16px; color: #173c43; font-size: 21px; font-weight: 800; } /* 設定登入造型標題。 */
+.appearance-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 13px 0; } /* 排列造型選項名稱和色票列。 */
+.appearance-label { min-width: 46px; color: #315a60; font-size: 12px; font-weight: 700; } /* 突顯目前造型顏色種類。 */
+.appearance-swatches { display: flex; justify-content: flex-end; gap: 8px; } /* 將各種色票排列在同一列。 */
+.appearance-swatch { width: 27px; height: 27px; padding: 0; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; box-shadow: 0 0 0 1px rgba(27,65,68,.22); cursor: pointer; } /* 顯示固定尺寸的圓形顏色色票。 */
+.appearance-swatch.selected { box-shadow: 0 0 0 2px #214f53, 0 0 0 4px #fff; } /* 用雙圈標示目前選取的顏色。 */
+.appearance-toggles { display: flex; align-items: center; gap: 22px; margin: 18px 0; padding-top: 14px; border-top: 1px solid rgba(23,60,67,.12); } /* 並排顯示小狗和帽子開關。 */
+.appearance-checkbox { display: inline-flex; align-items: center; gap: 7px; color: #315a60; font-size: 12px; } /* 設定小狗和帽子選項的點選區域。 */
+.appearance-checkbox input { width: 15px; height: 15px; accent-color: #438278; } /* 使用主題色核取方塊。 */
+.appearance-enter-button { width: 100%; min-height: 40px; border: 0; border-radius: 4px; background: #397b72; color: #fff; font: 700 13px 'Manrope', 'Noto Sans TC', sans-serif; cursor: pointer; } /* 突顯開始進入公園的主要動作。 */
+.appearance-enter-button:hover { background: #2e695f; } /* 提供開始按鈕的滑鼠移入回饋。 */
+.coordinates { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(23,60,67,.12); color: #53777c; font: 10px 'DM Mono', monospace; } /* 顯示座標與平台數量。 */
+.stamp-progress { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid rgba(23,60,67,.12); color: #a56d29; font-size: 12px; font-weight: 700; } /* 在左上資訊框顯示集章進度。 */
+.stamp-progress.stamp-complete { color: #43815b; } /* 全部集章完成時使用綠色提示。 */
+.stamp-info-panel { bottom: 28px; left: 30px; width: 286px; padding: 15px 18px 14px; border-radius: 7px; } /* 在左下角顯示集章地點介紹。 */
+.stamp-info-title { margin: 0; color: #28565d; font-size: 14px; font-weight: 800; } /* 突顯已造訪地點名稱。 */
+.stamp-info-description { margin: 7px 0 0; color: #648187; font-size: 12px; line-height: 1.55; } /* 顯示地點簡介內容。 */
+.zoom-panel { right: 30px; bottom: 28px; width: 290px; padding: 16px 18px 14px; border-radius: 7px; } /* 放置放大縮小操作面板。 */
+.zoom-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } /* 排列縮放標題與目前比例。 */
+.zoom-label { color: #315a60; font-size: 12px; font-weight: 700; } /* 突顯縮放控制名稱。 */
+.zoom-value { color: #548087; font: 11px 'DM Mono', monospace; } /* 以等寬字顯示縮放比例。 */
+.zoom-row { display: grid; grid-template-columns: 76px 1fr 76px; gap: 9px; align-items: center; } /* 將按鈕與滑桿排成單列。 */
+.zoom-button { height: 35px; border: 1px solid #d5e8e5; border-radius: 4px; background: #fff; color: #28565d; font: 600 11px 'Manrope', sans-serif; cursor: pointer; transition: background 140ms, border-color 140ms, transform 140ms; } /* 設定緊湊且清晰的縮放按鈕。 */
+.zoom-button:hover { border-color: #e2b64f; background: #fff9e9; transform: translateY(-1px); } /* 提供滑鼠移入回饋。 */
+.zoom-slider { width: 100%; height: 4px; margin: 0; accent-color: #d99f2b; cursor: pointer; } /* 使用黃色原生滑桿控制相機縮放。 */
+.zoom-hint { display: flex; justify-content: space-between; margin-top: 8px; color: #799398; font: 9px 'DM Mono', monospace; } /* 標示縮放範圍提示。 */
+.north-mark { position: absolute; top: 32px; right: 34px; display: grid; justify-items: center; gap: 4px; color: #47777b; font: 9px 'DM Mono', monospace; } /* 顯示簡約的北方方位標記。 */
+.north-arrow { width: 24px; height: 24px; border: 1px solid rgba(53,115,120,.35); border-radius: 50%; background: rgba(248,255,253,.68); color: #43828a; text-align: center; font-size: 14px; line-height: 22px; } /* 呈現圓形北方指示。 */
+@media (max-width: 600px) { /* 調整小螢幕的面板位置與寬度。 */
+  .identity { top: 46px; left: 16px; width: min(250px, calc(100vw - 32px)); padding: 15px 17px; } /* 收窄左上資訊面板並預留縮放空間。 */
+  .title { font-size: 19px; } /* 小螢幕標題略微縮小。 */
+  .character-setup { padding: 19px 18px 17px; } /* 減少手機登入造型面板的內距。 */
+  .appearance-row { gap: 8px; } /* 為手機色票列保留標籤空間。 */
+  .appearance-swatches { gap: 6px; } /* 讓手機色票列更緊湊。 */
+  .appearance-swatch { width: 25px; height: 25px; } /* 手機色票使用較小但仍可點選的尺寸。 */
+  .coordinates { margin-top: 11px; padding-top: 9px; } /* 減少資訊列上下留白。 */
+  .stamp-info-panel { bottom: 172px; left: 16px; width: min(286px, calc(100vw - 32px)); padding: 12px 15px; } /* 在手機縮放面板上方顯示地點簡介。 */
+  .zoom-panel { right: 16px; bottom: 32px; left: 16px; width: auto; padding: 13px 15px 11px; } /* 讓縮放面板橫跨底部並保留放大空間。 */
+  .north-mark { top: 48px; right: 20px; } /* 讓方位標記靠近右上角並避開縮放裁切。 */
+} /* 結束小螢幕樣式。 */
